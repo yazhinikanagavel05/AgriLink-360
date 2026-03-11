@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace | AgriLink 360</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: 0.3s;
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .product-content {
+            padding: 20px;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="logo">AgriLink 360</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li class="dropdown">
+                <a href="#" class="dropbtn">AI Tools</a>
+                <div class="dropdown-content">
+                    <a href="crop_advisor.html">Crop Recommendation</a>
+                    <a href="disease_prediction.html">Disease AI</a>
+                    <a href="yield_prediction.html">Yield Prediction</a>
+                    <a href="price_prediction.html">Price Forecaster</a>
+                </div>
+            </li>
+            <li><a href="weather_advisory.html">Weather</a></li>
+            <li><a href="marketplace.html">Marketplace</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+    </nav>
+
+    <section class="container">
+        <h2 class="section-title">Farmer-to-Consumer Marketplace</h2>
+        <div id="product-list" class="product-grid">
+            <!-- Products will be loaded here -->
+        </div>
+    </section>
+
+    <div id="order-modal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:2000; justify-content:center; align-items:center;">
+        <div class="card" style="width:90%; max-width:400px; padding:30px;">
+            <h3>Complete Your Order</h3>
+            <form id="order-form">
+                <input type="hidden" id="modal-product-id">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="cust-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="cust-phone" required>
+                </div>
+                <div class="form-group">
+                    <label>Delivery Address</label>
+                    <textarea id="cust-address" rows="3" required></textarea>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button type="button" onclick="closeModal()" class="btn"
+                        style="flex:1; background:#eee; color:#333;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="flex:2;">Confirm Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 AgriLink 360. Empowering Farmers Worldwide.</p>
+    </footer>
+
+    <script src="js/script.js"></script>
+    <script>
+        let currentProductId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchProducts();
+
+            document.getElementById('order-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await submitOrder();
+            });
+        });
+
+        async function fetchProducts() {
+            try {
+                const response = await fetch('http://localhost:5000/api/marketplace/products');
+                const products = await response.json();
+                const container = document.getElementById('product-list');
+
+                container.innerHTML = products.map(p => `
+                    <div class="product-card">
+                        <img src="${p.image.startsWith('http') ? p.image : 'http://localhost:5000' + p.image}" alt="${p.name}">
+                        <div class="product-content">
+                            <h3>${p.name}</h3>
+                            <p style="color: #666; font-size: 0.9rem;">By ${p.farmer}</p>
+                            <p class="product-price">₹${p.price}/kg</p>
+                            <p>📍 ${p.location}</p>
+                            <p>Quantity: ${p.quantity}</p>
+                            <button onclick="openModal(${p.id})" class="btn btn-primary" style="width: 100%; margin-top: 15px;">Buy Now</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error("Error fetching products:", err);
+            }
+        }
+
+        function openModal(id) {
+            currentProductId = id;
+            document.getElementById('order-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('order-modal').style.display = 'none';
+        }
+
+        async function submitOrder() {
+            const data = {
+                product_id: currentProductId,
+                customer_name: document.getElementById('cust-name').value,
+                phone: document.getElementById('cust-phone').value,
+                address: document.getElementById('cust-address').value,
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                const response = await fetch('http://localhost:5000/api/marketplace/buy', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                alert(result.message);
+                closeModal();
+            } catch (err) {
+                alert("Error placing order");
+            }
+        }
+    </script>
+    <script src="js/nav.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Advisory | AgriLink 360</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <nav>
+        <div class="logo">AgriLink 360</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li class="dropdown">
+                <a href="#" class="dropbtn">AI Tools</a>
+                <div class="dropdown-content">
+                    <a href="crop_advisor.html">Crop Recommendation</a>
+                    <a href="disease_prediction.html">Disease AI</a>
+                    <a href="yield_prediction.html">Yield Prediction</a>
+                    <a href="price_prediction.html">Price Forecaster</a>
+                </div>
+            </li>
+            <li><a href="weather_advisory.html">Weather</a></li>
+            <li><a href="marketplace.html">Marketplace</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+    </nav>
+
+    <section class="container">
+        <h2 class="section-title">Weather-Based Smart Advisory</h2>
+
+        <div class="card" style="max-width: 500px; margin: 0 auto 40px auto; text-align: center;">
+            <h3>Check Your Location</h3>
+            <div class="form-group" style="display: flex; gap: 10px; margin-top: 15px;">
+                <input type="text" id="city-input" placeholder="Enter City Name" value="Mumbai">
+                <button onclick="fetchWeather()" class="btn btn-primary">Get Report</button>
+            </div>
+        </div>
+
+        <div id="weather-report" style="display: none;">
+            <div class="grid">
+                <!-- Weather Details -->
+                <div class="card"
+                    style="text-align: center; background: linear-gradient(135deg, #2d6a4f, #1b4332); color: white;">
+                    <h2 id="w-city" style="color: white; margin-bottom: 5px;">City</h2>
+                    <p id="w-desc" style="opacity: 0.8;"></p>
+                    <div style="font-size: 4rem; font-weight: 700; margin: 20px 0;">
+                        <span id="w-temp">0</span>°C
+                    </div>
+                    <div class="grid"
+                        style="grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+                        <div>
+                            <p style="opacity: 0.6; font-size: 0.8rem;">Humidity</p>
+                            <p style="font-weight: 600;"><span id="w-hum">0</span>%</p>
+                        </div>
+                        <div>
+                            <p style="opacity: 0.6; font-size: 0.8rem;">Wind Speed</p>
+                            <p style="font-weight: 600;"><span id="w-wind">0</span> km/h</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Agricultural Advisory -->
+                <div class="card">
+                    <h3>Agricultural Suggestions</h3>
+                    <div id="advisory-list" style="margin-top: 20px;">
+                        <!-- Advisories here -->
+                    </div>
+                    <div
+                        style="margin-top: 30px; padding: 15px; border-radius: 10px; background: #fff4e6; border-left: 5px solid #ff922b;">
+                        <h4 style="color: #d9480f; margin-bottom: 5px;">⚠️ Risk Assessment</h4>
+                        <p id="risk-info" style="font-size: 0.9rem;">Moderate risk of fungal growth due to humidity.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 AgriLink 360. Empowering Farmers Worldwide.</p>
+    </footer>
+
+    <script>
+        async function fetchWeather() {
+            const city = document.getElementById('city-input').value;
+            try {
+                const response = await fetch(`http://localhost:5000/api/weather?location=${encodeURIComponent(city)}`);
+                const res = await response.json();
+
+                if (res.error) return alert(res.error);
+
+                document.getElementById('weather-report').style.display = 'block';
+                document.getElementById('w-city').innerText = city;
+                document.getElementById('w-temp').innerText = Math.round(res.data.temperature);
+                document.getElementById('w-desc').innerText = res.data.description;
+                document.getElementById('w-hum').innerText = res.data.humidity;
+                document.getElementById('w-wind').innerText = res.data.wind_speed;
+
+                const list = document.getElementById('advisory-list');
+                list.innerHTML = res.advisories.map(a => `
+                    <div style="padding: 12px; background: #f8f9fa; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--primary);">
+                        ${a}
+                    </div>
+                `).join('');
+
+                // Simple risk logic
+                if (res.data.humidity > 80) {
+                    document.getElementById('risk-info').innerText = "🔴 High Risk: Fungal diseases and pest infestation likely.";
+                } else if (res.data.rain_chance > 50) {
+                    document.getElementById('risk-info').innerText = "🟠 Warning: High chance of wash-off for applied chemicals.";
+                } else {
+                    document.getElementById('risk-info').innerText = "🟢 Safe: Optimal conditions for farming activities.";
+                }
+            } catch (err) {
+                alert("Error fetching weather data.");
+            }
+        }
+
+        // Load Mumbai by default
+        document.addEventListener('DOMContentLoaded', fetchWeather);
+    </script>
+    <script src="js/nav.js"></script>
+</body>
+
+</html>

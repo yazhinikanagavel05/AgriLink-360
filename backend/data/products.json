@@ -1,0 +1,29 @@
+[
+    {
+        "id": 1,
+        "name": "Organic Tomatoes",
+        "farmer": "Rajesh Kumar",
+        "price": 40,
+        "quantity": "50kg",
+        "location": "Nashik, Maharashtra",
+        "image": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&q=80&w=400"
+    },
+    {
+        "id": 2,
+        "name": "Fresh Basmati Rice",
+        "farmer": "Sukhvinder Singh",
+        "price": 85,
+        "quantity": "100kg",
+        "location": "Karnal, Haryana",
+        "image": "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&q=80&w=400"
+    },
+    {
+        "id": 3,
+        "name": "tomato",
+        "farmer": "yazhini",
+        "price": "20",
+        "quantity": "50",
+        "location": "coimbatore,tamilnadu",
+        "image": "https://share.google/atDAUYKglPIzev5Ck"
+    }
+]

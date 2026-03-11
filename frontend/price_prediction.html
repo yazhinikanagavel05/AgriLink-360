@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Prediction | AgriLink 360</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <nav>
+        <div class="logo">AgriLink 360</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li class="dropdown">
+                <a href="#" class="dropbtn">AI Tools</a>
+                <div class="dropdown-content">
+                    <a href="crop_advisor.html">Crop Recommendation</a>
+                    <a href="disease_prediction.html">Disease AI</a>
+                    <a href="yield_prediction.html">Yield Prediction</a>
+                    <a href="price_prediction.html">Price Forecaster</a>
+                </div>
+            </li>
+            <li><a href="weather_advisory.html">Weather</a></li>
+            <li><a href="marketplace.html">Marketplace</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+    </nav>
+
+    <section class="container">
+        <h2 class="section-title">Market Price Forecaster</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Market Factors</h3>
+                <form id="price-form">
+                    <div class="form-group">
+                        <label>Crop Type</label>
+                        <select id="p_crop" required>
+                            <option value="rice">Rice</option>
+                            <option value="maize">Maize</option>
+                            <option value="wheat">Wheat</option>
+                            <option value="jute">Jute</option>
+                            <option value="cotton">Cotton</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Month of Sale</label>
+                        <select id="p_month" required>
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Current Supply Level</label>
+                        <select id="p_supply" required>
+                            <option value="Low">Low (Scarcity)</option>
+                            <option value="Medium" selected>Medium (Normal)</option>
+                            <option value="High">High (Surplus)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Expected Demand</label>
+                        <select id="p_demand" required>
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High (High Demand)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Forecast Price</button>
+                </form>
+            </div>
+
+            <div id="price-result" class="card" style="display: none;">
+                <h3 style="color: var(--primary);">Price Forecast</h3>
+                <div style="text-align: center; margin: 30px 0;">
+                    <span id="res-price" style="font-size: 3rem; font-weight: 700; color: var(--primary);">₹0</span>
+                    <p>Predicted Price per KG</p>
+                </div>
+                <div id="res-suggestion"
+                    style="text-align: center; padding: 15px; border-radius: 10px; background: #e9f5ef; font-weight: 600; margin-bottom: 20px;">
+                    Wait for higher rates
+                </div>
+                <h4>Price Trend (Next 7 Days)</h4>
+                <canvas id="priceChart" height="200"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 AgriLink 360. Empowering Farmers Worldwide.</p>
+    </footer>
+
+    <script>
+        document.getElementById('price-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                crop: document.getElementById('p_crop').value,
+                month: document.getElementById('p_month').value,
+                supply: document.getElementById('p_supply').value,
+                demand: document.getElementById('p_demand').value
+            };
+
+            try {
+                const response = await fetch('/api/predict_price', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (response.status === 401) {
+                    alert("Please login to use the Price Forecaster.");
+                    window.location.href = 'login.html';
+                    return;
+                }
+                const res = await response.json();
+
+                if (res.error) return alert(res.error);
+
+                document.getElementById('price-result').style.display = 'block';
+                document.getElementById('res-price').innerText = '₹' + res.predicted_price;
+                document.getElementById('res-suggestion').innerText = res.suggestion;
+
+                initChart(res.trend);
+            } catch (err) {
+                alert("Error connecting to server.");
+            }
+        });
+
+        let chart = null;
+        function initChart(trend) {
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            if (chart) chart.destroy();
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'],
+                    datasets: [{
+                        label: 'Price Trend (₹)',
+                        data: trend,
+                        borderColor: '#2d6a4f',
+                        backgroundColor: 'rgba(45, 106, 79, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                }
+            });
+        }
+    </script>
+    <script src="js/nav.js"></script>
+</body>
+
+</html>

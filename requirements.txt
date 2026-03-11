@@ -1,0 +1,11 @@
+# tensorflow (Not supported on Python 3.14 yet - using Simulation Mode)
+pillow
+flask
+flask-cors
+pandas
+scikit-learn
+pickle-mixin
+numpy
+requests
+joblib
+gunicorn

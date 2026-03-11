@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Orders | AgriLink 360</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <nav>
+        <div class="logo">AgriLink 360</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li class="dropdown">
+                <a href="#" class="dropbtn">AI Tools</a>
+                <div class="dropdown-content">
+                    <a href="crop_advisor.html">Crop Recommendation</a>
+                    <a href="disease_prediction.html">Disease AI</a>
+                    <a href="yield_prediction.html">Yield Prediction</a>
+                    <a href="price_prediction.html">Price Forecaster</a>
+                </div>
+            </li>
+            <li><a href="weather_advisory.html">Weather</a></li>
+            <li><a href="marketplace.html">Marketplace</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+        <a href="farmer_post.html" class="btn btn-secondary" style="padding: 10px 20px;">Farmer Login</a>
+    </nav>
+
+    <section class="container">
+        <h2 class="section-title">My Customer Orders</h2>
+
+        <div id="orders-container" class="grid">
+            <p style="text-align: center; grid-column: 1/-1; opacity: 0.5;">Loading your orders...</p>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 AgriLink 360. Empowering Farmers Worldwide.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', loadOrders);
+
+        async function loadOrders() {
+            try {
+                const response = await fetch('/api/marketplace/my-orders');
+                if (response.status === 401) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                const orders = await response.json();
+
+                const container = document.getElementById('orders-container');
+                if (orders.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; grid-column: 1/-1;">No orders found yet. Sell some products to see them here!</p>';
+                    return;
+                }
+
+                container.innerHTML = orders.map(o => `
+                    <div class="card" style="border-left: 5px solid var(--primary);">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                            <h3 style="color: var(--primary);">${o.product_name}</h3>
+                            <span style="font-size: 0.8rem; background: #eee; padding: 3px 8px; border-radius: 5px;">ID: #${o.id}</span>
+                        </div>
+                        <p><strong>👤 Customer:</strong> ${o.customer_name}</p>
+                        <p><strong>📞 Phone:</strong> ${o.phone}</p>
+                        <p><strong>📍 Address:</strong> ${o.address}</p>
+                        <p><strong>📦 Quantity:</strong> ${o.quantity || 1}</p>
+                        <hr style="margin: 15px 0; opacity: 0.1;">
+                        <p style="font-size: 0.8rem; color: #666;">Placed on: ${new Date(o.timestamp).toLocaleString()}</p>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error("Error loading orders:", err);
+            }
+        }
+    </script>
+</body>
+
+</html>

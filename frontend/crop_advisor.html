@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Crop Advisor | AgriLink 360</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <nav>
+        <div class="logo">AgriLink 360</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li class="dropdown">
+                <a href="#" class="dropbtn">AI Tools</a>
+                <div class="dropdown-content">
+                    <a href="crop_advisor.html">Crop Recommendation</a>
+                    <a href="disease_prediction.html">Disease AI</a>
+                    <a href="yield_prediction.html">Yield Prediction</a>
+                    <a href="price_prediction.html">Price Forecaster</a>
+                </div>
+            </li>
+            <li><a href="weather_advisory.html">Weather</a></li>
+            <li><a href="marketplace.html">Marketplace</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+    </nav>
+
+    <section class="container">
+        <h2 class="section-title">Smart Crop Advisor</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Soil Details</h3>
+                <form id="advisor-form">
+                    <div class="form-group">
+                        <label>Soil Type</label>
+                        <select id="soil_type" required>
+                            <option value="alluvial">Alluvial</option>
+                            <option value="black">Black</option>
+                            <option value="red">Red</option>
+                            <option value="sandy">Sandy</option>
+                        </select>
+                    </div>
+                    <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="form-group"><label>Nitrogen (N)</label>
+                            <input type="number" id="N" placeholder="Range: 0 - 140" min="0" max="200" required>
+                        </div>
+                        <div class="form-group"><label>Phosphorus (P)</label>
+                            <input type="number" id="P" placeholder="Range: 5 - 145" min="0" max="200" required>
+                        </div>
+                        <div class="form-group"><label>Potassium (K)</label>
+                            <input type="number" id="K" placeholder="Range: 5 - 205" min="0" max="300" required>
+                        </div>
+                        <div class="form-group"><label>pH Level</label>
+                            <input type="number" step="0.1" id="ph" placeholder="Range: 0 - 14" min="0" max="14"
+                                required>
+                        </div>
+                        <div class="form-group"><label>Temperature (°C)</label>
+                            <input type="number" id="temperature" value="25" min="0" max="50">
+                        </div>
+                        <div class="form-group"><label>Humidity (%)</label>
+                            <input type="number" id="humidity" value="70" min="0" max="100">
+                        </div>
+                        <div class="form-group"><label>Rainfall (mm)</label>
+                            <input type="number" id="rainfall" value="100" min="0" max="500">
+                        </div>
+                        <div class="form-group"><label>Area (Acres)</label>
+                            <input type="number" id="area" value="1" min="1">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Get Recommendation</button>
+                </form>
+            </div>
+
+            <div id="prediction-result" class="card" style="display: none;">
+                <h3 id="rec-crop" style="color: var(--primary); font-size: 2rem;">Recommended Crop</h3>
+                <hr style="margin: 20px 0; opacity: 0.1;">
+                <p><strong>Yield Estimation:</strong> <span id="yield-est"></span></p>
+                <p><strong>Suggested Price:</strong> <span id="price-sug"></span></p>
+                <p><strong>Manure:</strong> <span id="manure-info"></span></p>
+                <p><strong>pH Tip:</strong> <span id="ph-tip"></span></p>
+                <br>
+                <h4>Sustainability Tips</h4>
+                <ul id="sustainability-list" style="padding-left: 20px;"></ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Disease Section -->
+    <section class="container" style="background: #f0f4f2;">
+        <h2 class="section-title">Disease Suggestion Module</h2>
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <div class="form-group">
+                <label>Identify Symptoms</label>
+                <select id="symptom-select">
+                    <option value="">Select a symptom...</option>
+                    <option value="yellow spots">Yellow spots on leaves</option>
+                    <option value="white powder">White powdery coating</option>
+                    <option value="wilting">Sudden wilting of plant</option>
+                    <option value="brown leaves">Brown spots/Late blight</option>
+                </select>
+            </div>
+            <button id="check-disease" class="btn btn-primary" style="width: 100%;">Analyze Disease</button>
+            <div id="disease-result" style="margin-top: 20px; display: none;">
+                <h4 id="disease-name" style="color: #d62828;">Disease Name</h4>
+                <p id="treatment-info"></p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 AgriLink 360. Empowering Farmers Worldwide.</p>
+    </footer>
+
+    <script src="js/script.js"></script>
+    <script src="js/nav.js"></script>
+</body>
+
+</html>

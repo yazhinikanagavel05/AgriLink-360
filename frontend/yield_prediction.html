@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yield Prediction | AgriLink 360</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <nav>
+        <div class="logo">AgriLink 360</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li class="dropdown">
+                <a href="#" class="dropbtn">AI Tools</a>
+                <div class="dropdown-content">
+                    <a href="crop_advisor.html">Crop Recommendation</a>
+                    <a href="disease_prediction.html">Disease AI</a>
+                    <a href="yield_prediction.html">Yield Prediction</a>
+                    <a href="price_prediction.html">Price Forecaster</a>
+                </div>
+            </li>
+            <li><a href="weather_advisory.html">Weather</a></li>
+            <li><a href="marketplace.html">Marketplace</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+    </nav>
+
+    <section class="container">
+        <h2 class="section-title">Smart Yield Prediction</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Planting Parameters</h3>
+                <form id="yield-form">
+                    <div class="form-group">
+                        <label>Crop Type</label>
+                        <select id="y_crop" required>
+                            <option value="rice">Rice</option>
+                            <option value="maize">Maize</option>
+                            <option value="wheat">Wheat</option>
+                            <option value="jute">Jute</option>
+                            <option value="cotton">Cotton</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Soil Type</label>
+                        <select id="y_soil" required>
+                            <option value="alluvial">Alluvial</option>
+                            <option value="black">Black</option>
+                            <option value="red">Red</option>
+                            <option value="sandy">Sandy</option>
+                        </select>
+                    </div>
+                    <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="form-group"><label>Nitrogen (N)</label><input type="number" id="y_N" value="50">
+                        </div>
+                        <div class="form-group"><label>Phosphorus (P)</label><input type="number" id="y_P" value="50">
+                        </div>
+                        <div class="form-group"><label>Potassium (K)</label><input type="number" id="y_K" value="50">
+                        </div>
+                        <div class="form-group"><label>Moisture (%)</label><input type="number" id="y_moisture"
+                                value="60"></div>
+                        <div class="form-group"><label>Temperature (°C)</label><input type="number" id="y_temp"
+                                value="25"></div>
+                        <div class="form-group"><label>Area (Acres)</label><input type="number" id="y_area" value="1">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Predict Yield</button>
+                </form>
+            </div>
+
+            <div id="yield-result" class="card" style="display: none;">
+                <h3 style="color: var(--primary);">Prediction Result</h3>
+                <div style="text-align: center; margin: 30px 0;">
+                    <span id="res-yield" style="font-size: 3rem; font-weight: 700; color: var(--primary);">0</span>
+                    <p>Predicted Tons</p>
+                </div>
+                <div class="info-box"
+                    style="background: #f8f9fa; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                    <p>💰 <strong>Expected Revenue:</strong> ₹<span id="res-revenue">0</span></p>
+                    <p>📈 <strong>Profit Estimate:</strong> ₹<span id="res-profit">0</span></p>
+                </div>
+                <canvas id="yieldChart" height="200"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 AgriLink 360. Empowering Farmers Worldwide.</p>
+    </footer>
+
+    <script>
+        document.getElementById('yield-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                crop: document.getElementById('y_crop').value,
+                soil: document.getElementById('y_soil').value,
+                N: document.getElementById('y_N').value,
+                P: document.getElementById('y_P').value,
+                K: document.getElementById('y_K').value,
+                moisture: document.getElementById('y_moisture').value,
+                temperature: document.getElementById('y_temp').value,
+                area: document.getElementById('y_area').value
+            };
+
+            try {
+                const response = await fetch('/api/predict_yield', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (response.status === 401) {
+                    alert("Please login to use the Yield Prediction tool.");
+                    window.location.href = 'login.html';
+                    return;
+                }
+                const res = await response.json();
+
+                if (res.error) return alert(res.error);
+
+                document.getElementById('yield-result').style.display = 'block';
+                document.getElementById('res-yield').innerText = res.predicted_yield_tons;
+                document.getElementById('res-revenue').innerText = res.expected_revenue.toLocaleString();
+                document.getElementById('res-profit').innerText = res.profit_estimate.toLocaleString();
+
+                initChart(res.predicted_yield_tons);
+            } catch (err) {
+                alert("Error connecting to server. Is the backend running?");
+            }
+        });
+
+        let chart = null;
+        function initChart(val) {
+            const ctx = document.getElementById('yieldChart').getContext('2d');
+            if (chart) chart.destroy();
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Predicted Yield', 'Average Region Yield'],
+                    datasets: [{
+                        label: 'Tons per Acre',
+                        data: [val, 2.8],
+                        backgroundColor: ['#2d6a4f', '#d4a373']
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+    </script>
+    <script src="js/nav.js"></script>
+</body>
+
+</html>

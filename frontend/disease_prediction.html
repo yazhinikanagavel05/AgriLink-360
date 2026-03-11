@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Disease Detection | AgriLink 360</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .detection-container {
+            background: linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%);
+            min-height: 90vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .prediction-card {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .upload-area {
+            border: 3px dashed #40916c;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .upload-area:hover {
+            background: #f0f7f4;
+            border-color: #2d6a4f;
+        }
+
+        .preview-img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 15px;
+            display: none;
+            margin-top: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        #loader {
+            display: none;
+            margin: 20px auto;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #2d6a4f;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .result-section {
+            display: none;
+            text-align: left;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            background: #2d6a4f;
+            color: white;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #2d6a4f;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="logo">AgriLink 360</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li class="dropdown">
+                <a href="#" class="dropbtn">AI Tools</a>
+                <div class="dropdown-content">
+                    <a href="crop_advisor.html">Crop Recommendation</a>
+                    <a href="disease_prediction.html">Disease AI</a>
+                    <a href="yield_prediction.html">Yield Prediction</a>
+                    <a href="price_prediction.html">Price Forecaster</a>
+                </div>
+            </li>
+            <li><a href="weather_advisory.html">Weather</a></li>
+            <li><a href="marketplace.html">Marketplace</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+    </nav>
+
+    <div class="detection-container">
+        <div class="prediction-card">
+            <h1 style="color: var(--primary); margin-bottom: 10px;">AI Plant Disease Detection</h1>
+            <p>Upload a clear photo of your plant's leaf for instant AI analysis.</p>
+
+            <div class="upload-area" id="drop-zone">
+                <input type="file" id="image-input" accept="image/*" style="display: none;">
+                <div id="upload-placeholder">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1160/1160358.png" width="60" style="opacity: 0.5;">
+                    <p style="margin-top: 15px; font-weight: 600;">Click or Drag image here</p>
+                    <small>Supports: JPG, PNG, JPEG</small>
+                </div>
+                <img id="image-preview" class="preview-img">
+            </div>
+
+            <button id="predict-btn" class="btn btn-primary"
+                style="width: 100%; padding: 18px; font-size: 1.2rem;">Detect Disease</button>
+
+            <div id="loader"></div>
+
+            <div id="result" class="result-section">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2 id="res-disease" style="color: #d62828;">Disease Name</h2>
+                    <span id="res-confidence" class="badge">94% Confidence</span>
+                </div>
+                <p id="res-description" style="font-size: 1.1rem; margin: 15px 0; color: #444;"></p>
+
+                <div class="info-grid">
+                    <div class="info-box">
+                        <h4 style="color: var(--primary); margin-bottom: 10px;">🛠️ Treatment</h4>
+                        <p id="res-treatment" style="font-size: 0.95rem;"></p>
+                    </div>
+                    <div class="info-box">
+                        <h4 style="color: var(--primary); margin-bottom: 10px;">🛡️ Prevention</h4>
+                        <p id="res-prevention" style="font-size: 0.95rem;"></p>
+                    </div>
+                </div>
+                <button onclick="location.reload()" class="btn"
+                    style="margin-top: 20px; background: #eee; color: #333; width: 100%;">Analyze Another Leaf</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 AgriLink 360. Empowering Farmers Worldwide.</p>
+    </footer>
+
+    <script>
+        const imageInput = document.getElementById('image-input');
+        const dropZone = document.getElementById('drop-zone');
+        const preview = document.getElementById('image-preview');
+        const placeholder = document.getElementById('upload-placeholder');
+        const predictBtn = document.getElementById('predict-btn');
+        const loader = document.getElementById('loader');
+        const resultSection = document.getElementById('result');
+
+        // Trigger input on click
+        dropZone.onclick = () => imageInput.click();
+
+        // Show preview
+        imageInput.onchange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    preview.src = reader.result;
+                    preview.style.display = 'block';
+                    placeholder.style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+            }
+        };
+
+        // Predict Logic
+        predictBtn.onclick = async () => {
+            const file = imageInput.files[0];
+            if (!file) return alert("Please upload an image first!");
+
+            // UI State
+            predictBtn.style.display = 'none';
+            loader.style.display = 'block';
+            resultSection.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('http://localhost:5000/api/predict_disease', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.error) throw new Error(data.error);
+
+                // Populate results
+                document.getElementById('res-disease').innerText = data.disease;
+                document.getElementById('res-confidence').innerText = `${data.confidence} Confidence`;
+                document.getElementById('res-description').innerText = data.description;
+                document.getElementById('res-treatment').innerText = data.treatment;
+                document.getElementById('res-prevention').innerText = data.prevention;
+
+                // Color coding for healthy vs disease
+                if (data.disease.includes("Healthy")) {
+                    document.getElementById('res-disease').style.color = "#2d6a4f";
+                    document.getElementById('res-confidence').style.background = "#2d6a4f";
+                } else {
+                    document.getElementById('res-disease').style.color = "#d62828";
+                    document.getElementById('res-confidence').style.background = "#d62828";
+                }
+
+                loader.style.display = 'none';
+                resultSection.style.display = 'block';
+
+            } catch (err) {
+                alert("Error: " + err.message);
+                predictBtn.style.display = 'block';
+                loader.style.display = 'none';
+            }
+        };
+    </script>
+    <script src="js/nav.js"></script>
+</body>
+
+</html>

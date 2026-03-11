@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Product | AgriLink 360</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <nav>
+        <div class="logo">AgriLink 360</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li class="dropdown">
+                <a href="#" class="dropbtn">AI Tools</a>
+                <div class="dropdown-content">
+                    <a href="crop_advisor.html">Crop Recommendation</a>
+                    <a href="disease_prediction.html">Disease AI</a>
+                    <a href="yield_prediction.html">Yield Prediction</a>
+                    <a href="price_prediction.html">Price Forecaster</a>
+                </div>
+            </li>
+            <li><a href="weather_advisory.html">Weather</a></li>
+            <li><a href="marketplace.html">Marketplace</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+        <a href="farmer_post.html" class="btn btn-secondary" style="padding: 10px 20px;">Farmer Login</a>
+    </nav>
+
+    <section class="container">
+        <h2 class="section-title">Post Your Produce</h2>
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <form id="post-product-form">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="p_name" placeholder="e.g. Organic Wheat" required>
+                </div>
+                <!-- Farmer Name removed (handled by session) -->
+                <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                    <div class="form-group">
+                        <label>Price (per kg)</label>
+                        <input type="number" id="p_price" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="text" id="p_qty" placeholder="e.g. 50kg" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="p_loc" placeholder="City, State" required>
+                </div>
+                <div class="form-group">
+                    <label>Product Image</label>
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <input type="file" id="p_img" accept="image/*" style="padding: 5px;">
+                        <div id="img-preview-container"
+                            style="display:none; border: 1px solid #ddd; border-radius: 10px; padding: 5px;">
+                            <img id="img-preview" src=""
+                                style="width: 80px; height: 80px; object-fit: cover; border-radius: 5px;">
+                        </div>
+                    </div>
+                    <small>Upload from computer or paste (Ctrl+V) an image</small>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Post Product</button>
+            </form>
+        </div>
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="farmer_dashboard.html" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 AgriLink 360. Empowering Farmers Worldwide.</p>
+    </footer>
+
+    <script>
+        const imageInput = document.getElementById('p_img');
+        const imgPreview = document.getElementById('img-preview');
+        const previewContainer = document.getElementById('img-preview-container');
+        let selectedFile = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const resp = await fetch('/api/auth/current_user');
+            const user = await resp.json();
+            if (!user.logged_in) {
+                window.location.href = 'login.html';
+            }
+        });
+
+        // Preview local file
+        imageInput.onchange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        };
+
+        // Handle Paste Image
+        document.addEventListener('paste', (e) => {
+            const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+            for (const item of items) {
+                if (item.type.indexOf('image') !== -1) {
+                    const blob = item.getAsFile();
+                    handleFile(blob);
+                }
+            }
+        });
+
+        function handleFile(file) {
+            selectedFile = file;
+            const reader = new FileReader();
+            reader.onload = () => {
+                imgPreview.src = reader.result;
+                previewContainer.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('post-product-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append('name', document.getElementById('p_name').value);
+            formData.append('price', document.getElementById('p_price').value);
+            formData.append('quantity', document.getElementById('p_qty').value);
+            formData.append('location', document.getElementById('p_loc').value);
+            if (selectedFile) {
+                formData.append('image', selectedFile);
+            }
+
+            try {
+                const response = await fetch('/api/marketplace/add-product', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                if (result.error) {
+                    alert(result.error);
+                } else {
+                    alert(result.message);
+                    window.location.href = 'farmer_dashboard.html';
+                }
+            } catch (err) {
+                alert("Error posting product");
+            }
+        });
+    </script>
+</body>
+
+</html>
