@@ -1,0 +1,9 @@
+[
+    {
+        "id": "customer_4b89e03a",
+        "name": "Yazh",
+        "email": "23ee069@kpriet.ac.in",
+        "password_hash": "scrypt:32768:8:1$X2sLkG1ADUrg5VMk$b163085f06389b29ab42af324bcecb0994a8c27cdedbc9620f8b4eec08d15f06ce9efcb0e4384c76232ba536bf32668100746b7ccf378d6f31cc22f59d9580e7",
+        "role": "customer"
+    }
+]

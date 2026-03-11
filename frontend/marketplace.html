@@ -113,7 +113,12 @@
 
         async function fetchProducts() {
             try {
-                const response = await fetch('http://localhost:5000/api/marketplace/products');
+                // Get auth context to decide whether to show the "Buy Now" button
+                const authRes = await fetch('/api/auth/current_user');
+                const user = await authRes.json();
+                const isCustomer = user.logged_in && user.role === 'customer';
+
+                const response = await fetch('/api/marketplace/products');
                 const products = await response.json();
                 const container = document.getElementById('product-list');
 
@@ -126,7 +131,7 @@
                             <p class="product-price">₹${p.price}/kg</p>
                             <p>📍 ${p.location}</p>
                             <p>Quantity: ${p.quantity}</p>
-                            <button onclick="openModal(${p.id})" class="btn btn-primary" style="width: 100%; margin-top: 15px;">Buy Now</button>
+                            ${isCustomer ? `<button onclick="openModal(${p.id})" class="btn btn-primary" style="width: 100%; margin-top: 15px;">Buy Now</button>` : ''}
                         </div>
                     </div>
                 `).join('');
@@ -154,7 +159,7 @@
             };
 
             try {
-                const response = await fetch('http://localhost:5000/api/marketplace/buy', {
+                const response = await fetch('/api/marketplace/buy', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(data)

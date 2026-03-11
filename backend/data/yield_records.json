@@ -1,1 +1,22 @@
-[]
+[
+    {
+        "farmer_id": "farmer_9859502e",
+        "predicted_yield": 3.17,
+        "date": "2026-03-11"
+    },
+    {
+        "farmer_id": "farmer_9859502e",
+        "predicted_yield": 3.17,
+        "date": "2026-03-11"
+    },
+    {
+        "farmer_id": "farmer_9859502e",
+        "predicted_yield": 3.17,
+        "date": "2026-03-11"
+    },
+    {
+        "farmer_id": "farmer_9859502e",
+        "predicted_yield": 3.17,
+        "date": "2026-03-11"
+    }
+]

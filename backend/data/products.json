@@ -25,5 +25,15 @@
         "quantity": "50",
         "location": "coimbatore,tamilnadu",
         "image": "https://share.google/atDAUYKglPIzev5Ck"
+    },
+    {
+        "id": 4,
+        "name": "wheat",
+        "farmer": "Yazhini",
+        "farmer_id": "farmer_9859502e",
+        "price": "60",
+        "quantity": "50",
+        "location": "coimbatore,Tamilnadu",
+        "image": "/api/marketplace/uploads/714xCG6CxKL._AC_UF10001000_QL80_.jpg"
     }
 ]

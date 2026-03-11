@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard | AgriLink 360</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav>
+        <div class="logo">AgriLink 360</div>
+        <ul class="nav-links">
+            <!-- Dynamic Nav gets injected here via nav.js -->
+        </ul>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Sidebar - Simpler for customers -->
+        <aside class="sidebar">
+            <h3 style="color: white; margin-bottom: 30px; padding: 0 20px;">Menu</h3>
+            <ul style="list-style: none;">
+                <li style="margin-bottom: 20px;">
+                    <a href="marketplace.html" style="color: white; text-decoration: none; display: block; padding: 10px 20px; border-radius: 5px; transition: 0.3s; background: rgba(255,255,255,0.1);">🛒 Browse Marketplace</a>
+                </li>
+                <li>
+                    <a href="#" style="color: white; text-decoration: none; display: block; padding: 10px 20px; border-radius: 5px; transition: 0.3s; pointer-events: none;">📦 My Orders</a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <div>
+                    <h1 id="welcome-msg" style="color: var(--primary);">Welcome to your Dashboard</h1>
+                    <p style="color: #666;">Track your fresh produce orders here.</p>
+                </div>
+            </header>
+
+            <div class="card" style="margin-bottom: 30px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3 style="color: var(--primary);">My Order History</h3>
+                    <a href="marketplace.html" class="btn btn-primary" style="font-size: 0.9rem; padding: 8px 15px;">Shop More</a>
+                </div>
+                
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                        <thead>
+                            <tr style="background: #f8f9fa; border-bottom: 2px solid #eee;">
+                                <th style="padding: 15px;">Order ID</th>
+                                <th style="padding: 15px;">Product</th>
+                                <th style="padding: 15px;">Farmer</th>
+                                <th style="padding: 15px;">Quantity</th>
+                                <th style="padding: 15px;">Price/kg</th>
+                                <th style="padding: 15px;">Order Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="my-orders-list">
+                            <!-- Orders populated here via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Ensure nav logic and auth checks load -->
+    <script src="js/nav.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Fetch logged-in user profile
+                const authRes = await fetch('/api/auth/current_user');
+                const user = await authRes.json();
+                
+                if (user.logged_in && user.role === 'customer') {
+                    document.getElementById('welcome-msg').innerText = `Welcome back, ${user.name}`;
+                    
+                    // Fetch Customer Orders
+                    const ordersRes = await fetch('/api/marketplace/my-orders'); 
+                    // Wait, currently my-orders filters by farmer ID. 
+                    // We need a customer-orders route or general check logic.
+                    // For now, I'll update the backend soon. Making request to a new route:
+                    const custOrdersRes = await fetch('/api/marketplace/customer-orders');
+                    const orders = await custOrdersRes.json();
+                    
+                    const tbody = document.getElementById('my-orders-list');
+                    if (orders.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 20px;">You haven't placed any orders yet.</td></tr>`;
+                    } else {
+                        tbody.innerHTML = orders.map(o => `
+                            <tr style="border-bottom: 1px solid #eee;">
+                                <td style="padding: 15px;">#${o.id}</td>
+                                <td style="padding: 15px; font-weight:600;">${o.product_name}</td>
+                                <td style="padding: 15px; color: #555;">${o.farmer_name}</td>
+                                <td style="padding: 15px;">${o.quantity} kg</td>
+                                <td style="padding: 15px;">₹${o.price}</td>
+                                <td style="padding: 15px; color: #888;">${new Date(o.timestamp).toLocaleDateString()}</td>
+                            </tr>
+                        `).reverse().join('');
+                    }
+                } else if (!user.logged_in) {
+                    window.location.href = 'customer_login.html';
+                }
+            } catch (err) {
+                console.error("Dashboard error:", err);
+            }
+        });
+    </script>
+</body>
+</html>

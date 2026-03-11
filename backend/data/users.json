@@ -1,1 +1,10 @@
-[]
+[
+    {
+        "id": "farmer_9859502e",
+        "name": "Yazhini",
+        "email": "yazhinikanagavel@gmail.com",
+        "password_hash": "scrypt:32768:8:1$I3IyIpHLEVkeywyw$89d28d581351061dfcc313be4bf8a467977400f346e78ba4f592c7d43065adce8b49fc99a58928b5451d40057b2e8d2c73c3b91208fbd78d8456f9488b6330ec",
+        "location": "Coimbatore,tamil nadu",
+        "role": "farmer"
+    }
+]

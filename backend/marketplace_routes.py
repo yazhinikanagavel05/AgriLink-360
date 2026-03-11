@@ -74,9 +74,12 @@ def uploaded_file(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
 
 @marketplace_bp.route('/buy', methods=['POST'])
+@login_required
 def buy_product():
     data = request.json
     orders = read_json(ORDERS_FILE)
+    user_id = session.get('user_id')
+    user_name = session.get('user_name')
     
     # Get product details to store farmer name for easier filtering
     products = read_json(PRODUCTS_FILE)
@@ -86,14 +89,16 @@ def buy_product():
         "id": len(orders) + 1,
         "product_id": data.get('product_id'),
         "product_name": product['name'] if product else "Unknown",
-        "customer_name": data.get('customer_name'),
+        "customer_id": user_id,
+        "customer_name": user_name,
         "phone": data.get('phone'),
         "address": data.get('address'),
         "farmer_id": product['farmer_id'] if product and 'farmer_id' in product else "Unknown",
         "farmer_name": product['farmer'] if product else "Unknown",
         "timestamp": data.get('timestamp'),
         "price": product['price'] if product else 0,
-        "quantity": data.get('quantity', 1)
+        "quantity": data.get('quantity', 1),
+        "status": "Pending"
     }
     
     orders.append(new_order)
@@ -107,6 +112,15 @@ def get_my_orders():
     orders = read_json(ORDERS_FILE)
     # Filter orders by farmer_id
     my_orders = [o for o in orders if o.get('farmer_id') == user_id]
+    return jsonify(my_orders)
+
+@marketplace_bp.route('/customer-orders', methods=['GET'])
+@login_required
+def get_customer_orders():
+    user_id = session.get('user_id')
+    orders = read_json(ORDERS_FILE)
+    # Filter orders by customer_id
+    my_orders = [o for o in orders if o.get('customer_id') == user_id]
     return jsonify(my_orders)
 
 @marketplace_bp.route('/stats', methods=['GET'])

@@ -9,17 +9,21 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             
             const formData = {
+                soil_type: document.getElementById('soil_type').value,
                 N: document.getElementById('N').value,
                 P: document.getElementById('P').value,
                 K: document.getElementById('K').value,
                 ph: document.getElementById('ph').value,
                 temperature: document.getElementById('temperature').value,
                 humidity: document.getElementById('humidity').value,
-                rainfall: document.getElementById('rainfall').value
+                rainfall: document.getElementById('rainfall').value,
+                area: document.getElementById('area').value,
+                month: document.getElementById('month').value,
+                climate: window.detectedClimate || "Unknown"
             };
 
             try {
-                const response = await fetch('http://localhost:5000/api/predict', {
+                const response = await fetch('http://localhost:5000/api/predict_crop', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(formData)
@@ -36,6 +40,70 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.error("Prediction Error:", err);
                 alert("Make sure the backend is running at http://localhost:5000");
             }
+        });
+    }
+
+    // 1b. Location and Weather Auto-Fetch Logic
+    const locBtn = document.getElementById('enable-location-btn');
+    const locStatus = document.getElementById('loc-status');
+    const tempInput = document.getElementById('temperature');
+    const humInput = document.getElementById('humidity');
+    const rainInput = document.getElementById('rainfall');
+    const climateDisplay = document.getElementById('detected-climate');
+    
+    if (locBtn) {
+        locBtn.addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by your browser.');
+                return;
+            }
+            
+            locStatus.innerText = "Locating...";
+            locBtn.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(async (position) => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                document.getElementById('lat').value = lat;
+                document.getElementById('lon').value = lon;
+                
+                locStatus.innerText = "Fetching weather...";
+
+                try {
+                    const response = await fetch(`http://localhost:5000/api/weather_by_loc?lat=${lat}&lon=${lon}`);
+                    const data = await response.json();
+                    
+                    if (data.error) throw new Error(data.error);
+
+                    tempInput.value = data.temperature;
+                    humInput.value = data.humidity;
+                    rainInput.value = data.rainfall; // Extracted or mocked from weather API
+
+                    // Disable inputs since auto-weather is enabled
+                    tempInput.readOnly = true;
+                    humInput.readOnly = true;
+                    rainInput.readOnly = true;
+
+                    // Compute Climate Category
+                    let climate = "Normal";
+                    if (data.humidity > 70 && data.rainfall > 80) climate = "Humid";
+                    else if (data.rainfall > 120) climate = "Rainy";
+                    else if (data.humidity < 40) climate = "Dry";
+                    
+                    window.detectedClimate = climate;
+                    climateDisplay.innerText = `Detected Climate: ${climate}`;
+                    locStatus.innerText = "Weather auto-filled!";
+                    
+                } catch (err) {
+                    console.error(err);
+                    locStatus.innerText = "Failed to fetch weather.";
+                    locBtn.disabled = false;
+                }
+            }, (error) => {
+                alert('Unable to retrieve your location.');
+                locStatus.innerText = "";
+                locBtn.disabled = false;
+            });
         });
     }
 
@@ -71,6 +139,7 @@ function displayResult(data) {
     resultBox.style.display = 'block';
     
     document.getElementById('rec-crop').innerText = `Recommended Crop: ${data.recommended_crop}`;
+    document.getElementById('rec-reason').innerHTML = `<strong>Reason:</strong> ${data.reason}`;
     document.getElementById('yield-est').innerText = data.yield_estimation;
     document.getElementById('price-sug').innerText = data.price_suggestion;
     document.getElementById('manure-info').innerText = `${data.manure_amount} (${data.manure_interval})`;
